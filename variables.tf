@@ -136,6 +136,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_metric_alerts : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_metric_alerts : (
         v.criteria == null || alltrue([for item in v.criteria : (length(item.metric_namespace) > 0)])
       )
     ])
@@ -176,6 +184,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_metric_alerts : (
+        v.criteria == null || alltrue([for item in v.criteria : (contains(["Equals", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))])
+      )
+    ])
+    error_message = "must be one of: Equals, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_metric_alerts : (
         v.dynamic_criteria == null || (length(v.dynamic_criteria.metric_namespace) > 0)
       )
     ])
@@ -212,6 +228,22 @@ EOT
       )
     ])
     error_message = "must be one of: Include, Exclude, StartsWith"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_metric_alerts : (
+        v.dynamic_criteria == null || (contains(["GreaterOrLessThan", "GreaterThan", "LessThan"], v.dynamic_criteria.operator))
+      )
+    ])
+    error_message = "must be one of: GreaterOrLessThan, GreaterThan, LessThan"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_metric_alerts : (
+        v.dynamic_criteria == null || (contains(["High", "Low", "Medium"], v.dynamic_criteria.alert_sensitivity))
+      )
+    ])
+    error_message = "must be one of: High, Low, Medium"
   }
   validation {
     condition = alltrue([
@@ -269,6 +301,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

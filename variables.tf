@@ -47,6 +47,11 @@ Optional:
         - metric_namespace (required)
         - operator (required)
         - skip_metric_validation (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -99,6 +104,12 @@ EOT
       metric_namespace         = string
       operator                 = string
       skip_metric_validation   = optional(bool)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {

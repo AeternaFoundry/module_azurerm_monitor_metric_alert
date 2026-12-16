@@ -155,6 +155,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_metric_alerts : (
+        alltrue([for x in v.scopes : can(regex("^(/[^/]+/[^/]+)+$", x))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_metric_alerts : (
         v.criteria == null || alltrue([for item in v.criteria : (length(item.metric_namespace) > 0)])
       )
     ])
@@ -174,7 +182,7 @@ EOT
         v.criteria == null || alltrue([for item in v.criteria : (contains(["Average", "Count", "Minimum", "Maximum", "Total"], item.aggregation))])
       )
     ])
-    error_message = "must be one of: Average, Count, Minimum, Maximum, Total"
+    error_message = "must be one of: \"Average\", \"Count\", \"Minimum\", \"Maximum\", \"Total\""
   }
   validation {
     condition = alltrue([
@@ -190,7 +198,7 @@ EOT
         v.criteria == null || alltrue([for item in v.criteria : (item.dimension == null || alltrue([for item in item.dimension : (contains(["Include", "Exclude", "StartsWith"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Include, Exclude, StartsWith"
+    error_message = "must be one of: \"Include\", \"Exclude\", \"StartsWith\""
   }
   validation {
     condition = alltrue([
@@ -198,7 +206,7 @@ EOT
         v.criteria == null || alltrue([for item in v.criteria : (contains(["Equals", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))])
       )
     ])
-    error_message = "must be one of: Equals, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+    error_message = "must be one of: \"Equals\", \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\""
   }
   validation {
     condition = alltrue([
@@ -222,7 +230,7 @@ EOT
         v.dynamic_criteria == null || (contains(["Average", "Count", "Minimum", "Maximum", "Total"], v.dynamic_criteria.aggregation))
       )
     ])
-    error_message = "must be one of: Average, Count, Minimum, Maximum, Total"
+    error_message = "must be one of: \"Average\", \"Count\", \"Minimum\", \"Maximum\", \"Total\""
   }
   validation {
     condition = alltrue([
@@ -238,7 +246,7 @@ EOT
         v.dynamic_criteria == null || (v.dynamic_criteria.dimension == null || alltrue([for item in v.dynamic_criteria.dimension : (contains(["Include", "Exclude", "StartsWith"], item.operator))]))
       )
     ])
-    error_message = "must be one of: Include, Exclude, StartsWith"
+    error_message = "must be one of: \"Include\", \"Exclude\", \"StartsWith\""
   }
   validation {
     condition = alltrue([
@@ -246,7 +254,7 @@ EOT
         v.dynamic_criteria == null || (contains(["GreaterOrLessThan", "GreaterThan", "LessThan"], v.dynamic_criteria.operator))
       )
     ])
-    error_message = "must be one of: GreaterOrLessThan, GreaterThan, LessThan"
+    error_message = "must be one of: \"GreaterOrLessThan\", \"GreaterThan\", \"LessThan\""
   }
   validation {
     condition = alltrue([
@@ -254,7 +262,7 @@ EOT
         v.dynamic_criteria == null || (contains(["High", "Low", "Medium"], v.dynamic_criteria.alert_sensitivity))
       )
     ])
-    error_message = "must be one of: High, Low, Medium"
+    error_message = "must be one of: \"High\", \"Low\", \"Medium\""
   }
   validation {
     condition = alltrue([
@@ -275,6 +283,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_metric_alerts : (
+        v.application_insights_web_test_location_availability_criteria == null || (can(regex("^(/[^/]+/[^/]+)+$", v.application_insights_web_test_location_availability_criteria.web_test_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_metric_alerts : (
+        v.application_insights_web_test_location_availability_criteria == null || (can(regex("^(/[^/]+/[^/]+)+$", v.application_insights_web_test_location_availability_criteria.component_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_metric_alerts : (
         v.application_insights_web_test_location_availability_criteria == null || (v.application_insights_web_test_location_availability_criteria.failed_location_count >= 1)
       )
     ])
@@ -283,10 +307,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_metric_alerts : (
+        v.action == null || alltrue([for item in v.action : (can(regex("^(/[^/]+/[^/]+)+$", item.action_group_id)))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_metric_alerts : (
         v.frequency == null || (contains(["PT1M", "PT5M", "PT15M", "PT30M", "PT1H"], v.frequency))
       )
     ])
-    error_message = "must be one of: PT1M, PT5M, PT15M, PT30M, PT1H"
+    error_message = "must be one of: \"PT1M\", \"PT5M\", \"PT15M\", \"PT30M\", \"PT1H\""
   }
   validation {
     condition = alltrue([
@@ -302,7 +334,7 @@ EOT
         v.window_size == null || (contains(["PT1M", "PT5M", "PT15M", "PT30M", "PT1H", "PT6H", "PT12H", "P1D"], v.window_size))
       )
     ])
-    error_message = "must be one of: PT1M, PT5M, PT15M, PT30M, PT1H, PT6H, PT12H, P1D"
+    error_message = "must be one of: \"PT1M\", \"PT5M\", \"PT15M\", \"PT30M\", \"PT1H\", \"PT6H\", \"PT12H\", \"P1D\""
   }
   validation {
     condition = alltrue([
@@ -312,6 +344,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
